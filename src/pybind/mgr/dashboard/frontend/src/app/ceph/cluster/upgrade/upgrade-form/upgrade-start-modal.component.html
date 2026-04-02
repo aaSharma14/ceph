@@ -63,6 +63,9 @@
         <!-- Custom image name input-->
         <div class="form-group row"
              *ngIf="showImageField || !versions">
+           <cd-alert-panel type="warning"
+                           spacingClass="mb-3"
+                           i18n>Make sure to put the correct image. Passing an incorrect image can lead the cluster into an undesired state.</cd-alert-panel>
           <label class="cd-col-form-label required"
                  for="customImageName"
                  i18n>Image</label>

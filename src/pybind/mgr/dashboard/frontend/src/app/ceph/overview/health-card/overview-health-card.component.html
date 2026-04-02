@@ -57,15 +57,6 @@
   <p class="cds--type-label-02">
     <span i18n>Ceph version:&nbsp;</span>
     <span class="cds--type-heading-compact-01">{{ data?.summary?.version | cephVersion  }}</span>&nbsp;
-    @if (data?.upgrade?.versions?.length) {
-    <a [routerLink]="['/upgrade']"
-       cdsLink
-       [inline]="true"
-       i18n>
-      Upgrade available
-      <cd-icon type="upgrade"></cd-icon>
-    </a>
-    }
   </p>
   } @else {
   <cds-skeleton-text

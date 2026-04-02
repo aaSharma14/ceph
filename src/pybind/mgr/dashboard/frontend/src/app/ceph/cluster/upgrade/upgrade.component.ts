@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Observable, ReplaySubject, Subscription, of } from 'rxjs';
-import { catchError, shareReplay, switchMap } from 'rxjs/operators';
+import { Observable, ReplaySubject, Subscription } from 'rxjs';
+import { shareReplay, switchMap } from 'rxjs/operators';
 import { DaemonService } from '~/app/shared/api/daemon.service';
 import { HealthService } from '~/app/shared/api/health.service';
 import { UpgradeService } from '~/app/shared/api/upgrade.service';
@@ -9,7 +9,6 @@ import { NotificationType } from '~/app/shared/enum/notification-type.enum';
 import { CdTableColumn } from '~/app/shared/models/cd-table-column';
 import { Daemon } from '~/app/shared/models/daemon.interface';
 import { Permission } from '~/app/shared/models/permissions';
-import { UpgradeInfoInterface } from '~/app/shared/models/upgrade.interface';
 import { NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '~/app/shared/services/notification.service';
 import { SummaryService } from '~/app/shared/services/summary.service';
@@ -26,7 +25,6 @@ import { getVersionAndRelease } from '~/app/shared/helpers/utils';
 })
 export class UpgradeComponent implements OnInit, OnDestroy {
   version: string;
-  info$: Observable<UpgradeInfoInterface>;
   permission: Permission;
   healthData$: Observable<any>;
   daemons$: Observable<Daemon[]>;
@@ -88,19 +86,6 @@ export class UpgradeComponent implements OnInit, OnDestroy {
     this.interval = this.refreshIntervalService.intervalData$.subscribe(() => {
       this.fetchStatus();
     });
-
-    this.info$ = this.upgradeService.listCached().pipe(
-      catchError((err) => {
-        err.preventDefault();
-        this.errorMessage = $localize`Not retrieving upgrades`;
-        this.notificationService.show(
-          NotificationType.error,
-          this.errorMessage,
-          err.error.detail || err.error.message
-        );
-        return of(null);
-      })
-    );
 
     this.healthData$ = this.healthService.getMinimalHealth();
     this.daemons$ = this.daemonService.list(this.upgradeService.upgradableServiceTypes);

@@ -2,9 +2,7 @@
      *cdScope="'configOpt'">
   <ng-container *ngIf="healthData$ | async as healthData">
     <cd-card class="col-sm-3 px-3 d-flex"
-             cardTitle="New Version"
              i18n-cardTitle
-             aria-label="New Version"
              i18n-aria-label
              id="newVersionAvailable"
              *ngIf="upgradeStatus$ | async as status">
@@ -94,15 +92,6 @@
         <dt class="bold mt-5"
             i18n>Cluster FSID</dt>
         <dd class="mt-2">{{ fsid }}</dd>
-
-        <ng-container *ngIf="info$ | async as info; else loadingDetails">
-          <dt class="bold mt-5"
-              i18n>Release Image</dt>
-          <dd class="mt-2">{{ info.image }}</dd>
-          <dt class="bold mt-5"
-              i18n>Registry</dt>
-          <dd class="mt-2">{{ info.registry }}</dd>
-        </ng-container>
       </dl>
       <div class="w-50">
         <ng-container *ngIf="daemons$ | async as daemons">
@@ -132,82 +121,22 @@
 
 
     <ng-template #upgradeStatusTpl>
-      <div class="d-flex flex-column justify-content-center align-items-center"
-           *ngIf="info$ | async as info; else checkingForUpgradeStatus">
-        <ng-container *ngIf="info.versions.length > 0; else noUpgradesAvailable">
-          <div i18n-ngbTooltip
-               [ngbTooltip]="(healthData.mgr_map | mgrSummary)?.total <= 1 ? 'To upgrade, you need minimum 2 mgr daemons.' : ''">
-            <button class="btn btn-accent mt-2"
-                    id="upgrade"
-                    aria-label="Upgrade now"
-                    (click)="upgradeNow(info.versions[info.versions.length - 1])"
-                    [disabled]="(healthData.mgr_map | mgrSummary)?.total <= 1"
-                    i18n>Upgrade to {{ info.versions[info.versions.length - 1] }}</button>
-          </div>
-          <a class="mt-2 link-primary mb-2"
-             (click)="startUpgradeModal()"
-             i18n>Select another version...</a>
-        </ng-container>
+      <div class="d-flex flex-column justify-content-center align-items-center">
+        <button class="btn btn-accent"
+                id="upgrade"
+                aria-label="Upgrade now"
+                (click)="startUpgradeModal()"
+                i18n>Upgrade</button>
       </div>
     </ng-template>
   </ng-container>
 </div>
-
-<ng-template #noUpgradesAvailable>
-  <span class="mt-1"
-        id="no-upgrades-available"
-        i18n>
-    <i [ngClass]="[icons.success]"
-       class="text-success"></i>
-    Cluster is up-to-date
-  </span>
-  <a class="link-primary mb-2"
-     (click)="startUpgradeModal()"
-     i18n>Upgrade using custom image...</a>
-</ng-template>
 
 <ng-template #warningIcon>
   <i class="text-warning"
      [ngClass]="[icons.warning]"
      title="To upgrade, you need minimum 2 mgr daemons.">
   </i>
-</ng-template>
-
-<ng-template #checkingForUpgradeStatus>
-  <div class="d-flex flex-column justify-content-center align-items-center"
-       *ngIf="!errorMessage; else upgradeStatusError">
-    <button class="btn btn-accent mt-2 mb-4"
-            id="upgrade"
-            aria-label="Upgrade now"
-            [disabled]="true"
-            i18n>Checking for upgrades
-      <i [ngClass]="[icons.spin, icons.spinner]"></i>
-    </button>
-  </div>
-</ng-template>
-
-<ng-template #loadingDetails>
-  <div class="w-50"
-       *ngIf="!errorMessage; else upgradeInfoError">
-    <span class="text-info justify-content-center align-items-center"
-          i18n>Fetching registry informations
-      <i [ngClass]="[icons.spin, icons.spinner]"></i>
-    </span>
-  </div>
-</ng-template>
-
-<ng-template #upgradeStatusError>
-  <div class="d-flex flex-column justify-content-center align-items-center">
-    <span class="text-danger mt-2 mb-4"
-          id="upgrade-status-error"
-          i18n>
-      <i [ngClass]="[icons.danger]"></i>
-      {{ errorMessage }}
-    </span>
-    <a class="link-primary mb-2"
-       (click)="startUpgradeModal()"
-       i18n>Upgrade using custom image...</a>
-  </div>
 </ng-template>
 
 <ng-template #upgradeInfoError>

@@ -20,11 +20,9 @@ import { RouterModule } from '@angular/router';
 import { ComponentsModule } from '~/app/shared/components/components.module';
 import { SummaryService } from '~/app/shared/services/summary.service';
 import { Summary } from '~/app/shared/models/summary.model';
-import { combineLatest, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { PipesModule } from '~/app/shared/pipes/pipes.module';
-import { UpgradeInfoInterface } from '~/app/shared/models/upgrade.interface';
-import { UpgradeService } from '~/app/shared/api/upgrade.service';
 import { catchError, filter, map, shareReplay, startWith, switchMap } from 'rxjs/operators';
 import { HealthCardTabSection, HealthCardVM } from '~/app/shared/models/overview';
 import { HardwareService } from '~/app/shared/api/hardware.service';
@@ -33,11 +31,6 @@ import { RefreshIntervalService } from '~/app/shared/services/refresh-interval.s
 import { AuthStorageService } from '~/app/shared/services/auth-storage.service';
 import { HardwareNameMapping } from '~/app/shared/enum/hardware.enum';
 import { GaugeChartComponent } from '@carbon/charts-angular';
-
-type OverviewHealthData = {
-  summary: Summary;
-  upgrade: UpgradeInfoInterface | null;
-};
 
 interface HealthItemConfig {
   key: 'mon' | 'mgr' | 'osd' | 'hosts';
@@ -79,7 +72,6 @@ type HwRowVM = {
 })
 export class OverviewHealthCardComponent {
   private readonly summaryService = inject(SummaryService);
-  private readonly upgradeService = inject(UpgradeService);
   private readonly hardwareService = inject(HardwareService);
   private readonly mgrModuleService = inject(MgrModuleService);
   private readonly refreshIntervalService = inject(RefreshIntervalService);
@@ -112,13 +104,10 @@ export class OverviewHealthCardComponent {
     this.viewPGStates.emit();
   }
 
-  readonly data$: Observable<OverviewHealthData> = combineLatest([
-    this.summaryService.summaryData$.pipe(filter((summary): summary is Summary => !!summary)),
-    this.upgradeService.listCached().pipe(
-      startWith(null as UpgradeInfoInterface | null),
-      catchError(() => of(null))
-    )
-  ]).pipe(map(([summary, upgrade]) => ({ summary, upgrade })));
+  readonly data$: Observable<{ summary: Summary }> = this.summaryService.summaryData$.pipe(
+    filter((summary): summary is Summary => !!summary),
+    map((summary) => ({ summary }))
+  );
 
   private readonly permissions = this.authStorageService.getPermissions();
 
